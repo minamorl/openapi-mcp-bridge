@@ -75,6 +75,7 @@ async function main() {
   const server = await createBridgeServer({
     doc,
     baseUrl,
+    specUrl: spec,
     auth,
     headers: Object.keys(headers).length > 0 ? headers : undefined,
   });

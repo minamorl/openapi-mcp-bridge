@@ -11,6 +11,7 @@ import { executeApiCall, type ExecutorConfig, type AuthConfig } from "./executor
 export interface BridgeServerOptions {
   doc: OpenAPIDocument;
   baseUrl?: string;
+  specUrl?: string;
   auth?: AuthConfig;
   headers?: Record<string, string>;
   serverName?: string;
@@ -25,8 +26,8 @@ export async function createBridgeServer(options: BridgeServerOptions): Promise<
     toolMap.set(tool.name, tool);
   }
 
-  // Determine base URL
-  const baseUrl = options.baseUrl ?? extractBaseUrl(doc) ?? "http://localhost";
+  // Determine base URL — resolve relative server paths against spec origin
+  const baseUrl = options.baseUrl ?? resolveBaseUrl(doc, options.specUrl) ?? "http://localhost";
 
   const executorConfig: ExecutorConfig = {
     baseUrl,
@@ -91,11 +92,27 @@ export async function createBridgeServer(options: BridgeServerOptions): Promise<
   return server;
 }
 
-function extractBaseUrl(doc: OpenAPIDocument): string | undefined {
+function resolveBaseUrl(doc: OpenAPIDocument, specUrl?: string): string | undefined {
   const servers = (doc as any).servers as Array<{ url: string }> | undefined;
-  if (servers && servers.length > 0) {
-    return servers[0].url;
+  if (!servers || servers.length === 0) return undefined;
+
+  const serverUrl = servers[0].url;
+
+  // If server URL is already absolute, use it directly
+  if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
+    return serverUrl;
   }
+
+  // Server URL is relative (e.g., "/api/v3") — resolve against spec origin
+  if (specUrl && (specUrl.startsWith("http://") || specUrl.startsWith("https://"))) {
+    try {
+      const origin = new URL(specUrl).origin;
+      return origin + serverUrl;
+    } catch {
+      // fall through
+    }
+  }
+
   return undefined;
 }
 

@@ -18,6 +18,7 @@ describe("executeApiCall", () => {
       ok: true,
       headers: new Headers({ "content-type": "application/json" }),
       json: async () => [{ id: 1, name: "Fido" }],
+      text: async () => JSON.stringify([{ id: 1, name: "Fido" }]),
     };
     vi.mocked(globalThis.fetch).mockResolvedValue(mockResponse as any);
 
@@ -44,6 +45,7 @@ describe("executeApiCall", () => {
       ok: true,
       headers: new Headers({ "content-type": "application/json" }),
       json: async () => ({ id: 42, name: "Rex" }),
+      text: async () => JSON.stringify({ id: 42, name: "Rex" }),
     };
     vi.mocked(globalThis.fetch).mockResolvedValue(mockResponse as any);
 
@@ -69,6 +71,7 @@ describe("executeApiCall", () => {
       ok: true,
       headers: new Headers({ "content-type": "application/json" }),
       json: async () => ({ id: 1, name: "Buddy" }),
+      text: async () => JSON.stringify({ id: 1, name: "Buddy" }),
     };
     vi.mocked(globalThis.fetch).mockResolvedValue(mockResponse as any);
 
@@ -93,6 +96,7 @@ describe("executeApiCall", () => {
       ok: true,
       headers: new Headers({ "content-type": "application/json" }),
       json: async () => ({}),
+      text: async () => "{}",
     };
     vi.mocked(globalThis.fetch).mockResolvedValue(mockResponse as any);
 
@@ -121,6 +125,7 @@ describe("executeApiCall", () => {
       statusText: "Not Found",
       headers: new Headers({ "content-type": "application/json" }),
       json: async () => ({ message: "Pet not found" }),
+      text: async () => JSON.stringify({ message: "Pet not found" }),
     };
     vi.mocked(globalThis.fetch).mockResolvedValue(mockResponse as any);
 

@@ -52,7 +52,8 @@ export async function executeApiCall(
   }
 
   // Build full URL
-  const fullUrl = new URL(url, config.baseUrl);
+  const base = config.baseUrl.endsWith("/") ? config.baseUrl.slice(0, -1) : config.baseUrl;
+  const fullUrl = new URL(base + url);
   for (const [key, value] of Object.entries(queryParams)) {
     fullUrl.searchParams.set(key, value);
   }
@@ -103,10 +104,15 @@ export async function executeApiCall(
   const contentType = response.headers.get("content-type") ?? "";
   let result: any;
   
+  const text = await response.text();
   if (contentType.includes("application/json")) {
-    result = await response.json();
+    try {
+      result = JSON.parse(text);
+    } catch {
+      result = text;
+    }
   } else {
-    result = await response.text();
+    result = text;
   }
 
   if (!response.ok) {
