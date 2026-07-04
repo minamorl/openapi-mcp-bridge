@@ -44,6 +44,19 @@ openapi-mcp-bridge --spec ./api.yaml --base-url http://localhost:3000
 openapi-mcp-bridge --spec ./api.yaml -H "X-Custom: value"
 ```
 
+For a hosted API with social search and X/Twitter workflow endpoints:
+
+```bash
+openapi-mcp-bridge \
+  --spec https://xquik.com/openapi.json \
+  --auth-type api-key \
+  --auth-token "$XQUIK_API_KEY" \
+  --api-key-header x-api-key
+```
+
+This uses Xquik's public OpenAPI document at startup and passes the API key
+through the header declared by the spec.
+
 ### Claude Desktop / Cursor config
 
 ```json
