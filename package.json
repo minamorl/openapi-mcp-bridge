@@ -1,6 +1,6 @@
 {
   "name": "@minamorl/openapi-mcp-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Runtime MCP server that dynamically bridges any OpenAPI 3.x spec to MCP tools",
   "license": "MIT",
   "type": "module",
